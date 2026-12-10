@@ -91,6 +91,8 @@ desktop.ini
 *.db
 *.pid
 *.seed
+# 可携行副本打包产物（make package 生成）
+frontend/survey-roadbook-portable.tar.gz
 
 # BEGIN LOCAL BUILD EXCLUSIONS
 **/.git/**

@@ -13,10 +13,13 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/RoadbookView.vue       现场路线图册收件 / 现场意见 / 复核台账
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/api/roadbook-service.ts   图册收件、现场意见、复核与数据交付台账同步
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
-│   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
+│   ├── public/               现场路线图册（classic 脚本，原样拷贝进 dist）
+│   └── vite.config.ts        构建为可携行 classic 包（base './'），dev server open: false
 ├── .gitignore
 └── docker-compose.yml
 ```
@@ -37,6 +40,43 @@ npm run dev
 cd frontend
 npm run build
 ```
+
+## 发布：旧站点 + 可携行副本
+
+`frontend/dist/` 是唯一生产产物，同一份产物支持两种发布方式：
+
+- **旧站点部署**：把 `dist/` 整包放回原站点路径即可。产物内资源用相对地址，`/`、`/cpoint`、
+  `/roadbook`、`/desk.html` 等旧入口和书签继续可用（history 路由）。
+- **可携行本地副本**：把 `dist/` 拷到 U 盘或外业电脑，直接双击 `index.html` / `desk.html`。
+  断网、没有本地服务时也能打开：工作台打成单个 classic 脚本，图册用 `public/` 下的
+  classic 脚本，不依赖 ES module 的 CORS 加载；检测到 `file://` 时自动切到 hash 路由。
+
+```bash
+make build      # 构建 dist/
+make preview    # 按站点方式检查生产包
+make package    # 收成 frontend/survey-roadbook-portable.tar.gz
+```
+
+现场路线图册（`public/desk.html|desk.js|profile.js`）：
+
+- 点击「查看沿线剖面」之前不请求 `profile.js`，剖面资源请求数为 0。
+- 剖面按需加载，三段原高程：北坡 116–238、山脊 238–351、东谷 351–127（v1）。
+- `desk.html?version=v2` 查看主站补发的更正版，东谷终点为 131 米。
+
+## 数据交付台账与图册版本
+
+工作台「路线图册」页（`/roadbook`）记录：
+
+- **收件回执**：按副本编号 + 版本登记，并同步到「数据交付」台账的同一行（登记编号 DATA-0004）。
+  同一份资料重复收到只更新回执，不再派生接管或重派复核。
+- **现场意见**：保留写出时的段名、版本和实测值；交回只改状态，不改实测值。旧 v1 意见即使
+  恢复联网后送达，也不能顶替 v2 核对。
+- **复核**：原数据交付单派给外业组后，主站 v2 更正版到达会把未办结复核的要求版本提到 v2；
+  接班人接管后，按要求的版本找「已送达、同段、同版本」的现场意见办结，台账与复核记录都保留
+  实际核对过的版本。
+- **待按新版重新核对**：列明段名和版本，已核过的现场意见保留原实测值。
+- 兼容已收件的历史记录：旧字段名（如 `副本编号`/`版本`/`收件日期`、`delivered` 布尔值）读入时
+  自动归一化。
 
 ## 业务模块
 

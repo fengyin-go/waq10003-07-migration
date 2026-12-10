@@ -52,3 +52,17 @@ describe('跨模块业务约束', () => {
     expect(rows.length).toBeGreaterThan(3) // seed 有3条
   })
 })
+
+describe('历史数据兼容', () => {
+  it('旧 localStorage 缺少原交付单行时补回种子行，已有记录保持原值', async () => {
+    const { readLegacyState } = await import('@/data/local-store')
+    const legacy = {
+      datapack: [
+        { id: 1, status: '草稿', pending: true, abnormal: false, 交付内容: '旧交付', 接收单位: '甲', 交付日期: '2026-01-01', 登记编号: 'DATA-0001', 负责人: '甲', 生效版本: 'v1', 附注: '' },
+      ],
+    }
+    const merged = readLegacyState(legacy)
+    expect(merged['datapack'].some((row: { id: number }) => Number(row.id) === 4)).toBe(true)
+    expect(merged['datapack'].find((row: { id: number }) => Number(row.id) === 1)?.交付内容).toBe('旧交付')
+  })
+})

@@ -20,11 +20,38 @@ function readStorage(): Record<string, EntryRow[]> {
   }
   try {
     const parsed = JSON.parse(raw) as Record<string, EntryRow[]>
-    return { ...fallback, ...parsed }
+    const merged = mergeLegacy(parsed)
+    if (JSON.stringify(merged) !== JSON.stringify(parsed)) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged))
+    }
+    return merged
   } catch {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
     return fallback
   }
+}
+
+/** 兼容升级前已存下的老数据：图册功能依赖的原数据交付单行如果缺失就补回种子行，
+ *  已有记录的字段一律保留原值。 */
+function mergeLegacy(parsed: Record<string, EntryRow[]>): Record<string, EntryRow[]> {
+  const fallback = clone(SEED_ROWS)
+  const merged = { ...fallback, ...parsed }
+  const seedPacks = SEED_ROWS['datapack'] ?? []
+  const rows = merged['datapack'] ?? []
+  const missing = seedPacks.filter(
+    (seed) => !rows.some((row) => Number(row.id) === Number(seed.id)),
+  )
+  if (missing.length) {
+    merged['datapack'] = [...rows, ...clone(missing)].sort(
+      (a, b) => Number(a.id) - Number(b.id),
+    )
+  }
+  return merged
+}
+
+/** 供兼容测试使用：把一份旧形状的持久化数据并入当前种子。 */
+export function readLegacyState(raw: unknown): Record<string, EntryRow[]> {
+  return mergeLegacy((raw ?? {}) as Record<string, EntryRow[]>)
 }
 
 let cache: Record<string, EntryRow[]> | null = null

@@ -701,6 +701,19 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
   ],
   "datapack": [
     {
+      "id": 4,
+      "status": "已确认",
+      "pending": false,
+      "abnormal": false,
+      "交付内容": "东谷终点高程复核",
+      "接收单位": "外业组",
+      "交付日期": "2026-09-05",
+      "登记编号": "DATA-0004",
+      "负责人": "数据交付经办人",
+      "生效版本": "v1 原版",
+      "附注": "原数据交付单：按 v1 图册核对东谷终点高程"
+    },
+    {
       "id": 1,
       "status": "草稿",
       "pending": true,
